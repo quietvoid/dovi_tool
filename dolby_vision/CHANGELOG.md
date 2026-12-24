@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 3.5.0
+
 - Added support for extension metadata level `253` blocks.
 - `From<u8> for DoviNlqMethod` was replaced with `TryFrom`.
 - Multiple improvements to parsing/validation to avoid panics in the library.
