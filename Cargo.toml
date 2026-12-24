@@ -1,6 +1,6 @@
 [package]
 name = "dovi_tool"
-version = "2.3.4"
+version = "2.3.5"
 authors = ["quietvoid"]
 edition = "2024"
 rust-version = "1.96.1"
