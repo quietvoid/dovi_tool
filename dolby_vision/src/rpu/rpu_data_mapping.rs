@@ -111,9 +111,7 @@ impl RpuDataMapping {
 
         let bl_bit_depth = (header.bl_bit_depth_minus8 + 8) as u32;
 
-        for cmp in 0..NUM_COMPONENTS {
-            let curve = &mut mapping.curves[cmp];
-
+        for curve in mapping.curves.iter_mut() {
             curve.num_pivots_minus2 = reader.read_ue()?;
             ensure!(curve.num_pivots_minus2 < RESHAPING_MAX_PIECES);
 
@@ -121,8 +119,8 @@ impl RpuDataMapping {
 
             curve.pivots = vec![0; num_pivots];
 
-            for i in 0..num_pivots {
-                curve.pivots[i] = reader.read_var(bl_bit_depth)?;
+            for v in curve.pivots.iter_mut() {
+                *v = reader.read_var(bl_bit_depth)?;
             }
         }
 
@@ -147,8 +145,7 @@ impl RpuDataMapping {
 
         // rpu_data_mapping_param
 
-        for cmp in 0..NUM_COMPONENTS {
-            let curve = &mut mapping.curves[cmp];
+        for curve in mapping.curves.iter_mut() {
             let num_pieces = (curve.num_pivots_minus2 + 1) as usize;
 
             for _ in 0..num_pieces {
@@ -192,8 +189,7 @@ impl RpuDataMapping {
         writer.write_ue(self.mapping_color_space)?;
         writer.write_ue(self.mapping_chroma_format_idc)?;
 
-        for cmp in 0..NUM_COMPONENTS {
-            let curve = &self.curves[cmp];
+        for curve in &self.curves {
             writer.write_ue(curve.num_pivots_minus2)?;
 
             for p in curve.pivots.iter().copied() {
@@ -216,8 +212,7 @@ impl RpuDataMapping {
         writer.write_ue(self.num_x_partitions_minus1)?;
         writer.write_ue(self.num_y_partitions_minus1)?;
 
-        for cmp in 0..NUM_COMPONENTS {
-            let curve = &self.curves[cmp];
+        for curve in &self.curves {
             let num_pieces = (curve.num_pivots_minus2 + 1) as usize;
 
             for i in 0..num_pieces {

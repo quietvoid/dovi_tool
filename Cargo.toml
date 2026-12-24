@@ -19,16 +19,16 @@ hevc_parser = { version = "0.6.12", features = ["hevc_io"] }
 madvr_parse = "1.0.3"
 hdr10plus = { version = "2.1.5", features = ["json"] }
 
-anyhow = "1.0.103"
-clap = { version = "4.6.1", features = ["derive", "wrap_help", "deprecated"] }
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive", "wrap_help", "deprecated"] }
 clap_lex = "*"
 csv = "1.4.0"
 indicatif = "0.18.6"
-itertools = "0.15.0"
+itertools = "0.16.0"
 plotters = { version = "0.3.7", default-features = false, features = ["bitmap_backend", "bitmap_encoder", "all_series"] }
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = { version = "1.0.150", features = ["preserve_order"] }
-thiserror = "2.0.18"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+thiserror = "2.0.21"
 
 [dev-dependencies]
 assert_cmd = "2.2.2"
@@ -36,8 +36,8 @@ assert_fs = "1.1.4"
 predicates = "3.1.4"
 
 [build-dependencies]
-anyhow = "1.0.103"
-vergen-gitcl = { version = "10.0.1", default-features = false, features = ["build"] }
+anyhow = "1.0.105"
+vergen-gitcl = { version = "10.1.0", default-features = false, features = ["build"] }
 
 [features]
 default = ["system-font"]

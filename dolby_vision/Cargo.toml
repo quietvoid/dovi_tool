@@ -10,13 +10,13 @@ repository = "https://github.com/quietvoid/dovi_tool/tree/main/dolby_vision"
 
 [dependencies]
 bitvec_helpers = { version = "4.0.2", default-features = false, features = ["bitstream-io"] }
-anyhow = "1.0.103"
+anyhow = "1.0.105"
 bitvec = "1.1.1"
 crc = "3.4.0"
-roxmltree = { version = "0.21.1", optional = true }
-serde = { version = "1.0.228", features = ["derive"], "optional" = true }
-serde_json = { version = "1.0.150", features = ["preserve_order"], "optional" = true }
-tinyvec = { version = "1.12.0", features = ["rustc_1_55"] }
+roxmltree = { version = "0.21.3", optional = true }
+serde = { version = "1.0.230", features = ["derive"], "optional" = true }
+serde_json = { version = "1.0.157", features = ["preserve_order"], "optional" = true }
+tinyvec = { version = "1.13.3", features = ["rustc_1_55"] }
 
 libc = { version = "0.2", optional = true }
 
