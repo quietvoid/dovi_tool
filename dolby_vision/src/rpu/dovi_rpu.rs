@@ -351,8 +351,9 @@ impl DoviRpu {
     ///     - 2: Converts the RPU to be profile 8.1 compatible.
     ///          Both luma and chroma mapping curves are set to no-op.
     ///          This mode handles source profiles 5, 7 and 8.
-    ///     - 3: Converts to static profile 8.4
-    ///     - 4: Converts to profile 8.1 preserving luma and chroma mapping.
+    ///     - 3: Alias for mode 2 (profile 5 to 8.1).
+    ///     - 4: Converts to static profile 8.4
+    ///     - 5: Converts to profile 8.1 preserving luma and chroma mapping.
     ///          Old mode 2 behaviour.
     ///
     /// noop when profile 8 and mode 2 is used
