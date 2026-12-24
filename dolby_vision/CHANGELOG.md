@@ -2,6 +2,7 @@
 
 - Added support for extension metadata level `253` blocks.
 - `From<u8> for DoviNlqMethod` was replaced with `TryFrom`.
+- Multiple improvements to parsing/validation to avoid panics in the library.
 - Added mode 5 to `DoviRpu::convert_with_mode` and `dovi_convert_rpu_with_mode`
   for conversion to profile 8.1 with the luma and chroma mapping preserved.
 
