@@ -41,6 +41,7 @@ impl From<u8> for ConversionMode {
             1 => ConversionMode::ToMel,
             2 | 3 => ConversionMode::To81,
             4 => ConversionMode::To84,
+            5 => ConversionMode::To81MappingPreserved,
             _ => ConversionMode::Lossless,
         }
     }
@@ -57,5 +58,23 @@ impl std::fmt::Display for ConversionMode {
                 write!(f, "To 8.1, preserving the mapping metadata")
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ConversionMode;
+
+    #[test]
+    fn numeric_conversion_modes() {
+        assert_eq!(ConversionMode::from(0), ConversionMode::Lossless);
+        assert_eq!(ConversionMode::from(1), ConversionMode::ToMel);
+        assert_eq!(ConversionMode::from(2), ConversionMode::To81);
+        assert_eq!(ConversionMode::from(3), ConversionMode::To81);
+        assert_eq!(ConversionMode::from(4), ConversionMode::To84);
+        assert_eq!(
+            ConversionMode::from(5),
+            ConversionMode::To81MappingPreserved
+        );
     }
 }
