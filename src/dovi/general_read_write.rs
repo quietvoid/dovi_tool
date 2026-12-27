@@ -30,7 +30,7 @@ pub struct DoviProcessor {
 
     payload_count: usize,
     previous_frame_index: u64,
-    previous_rpu_index: u64,
+    previous_rpu_index: Option<u64>,
 
     progress_bar: ProgressBar,
     dovi_writer: DoviWriter,
@@ -124,7 +124,7 @@ impl DoviProcessor {
             rpu_nals: Vec::new(),
             payload_count: 0,
             previous_frame_index: 0,
-            previous_rpu_index: 0,
+            previous_rpu_index: None,
             progress_bar,
             dovi_writer,
             processor_opts,
@@ -171,13 +171,13 @@ impl DoviProcessor {
             }
 
             // Skip duplicate NALUs if they are after a first RPU for the frame
-            if self.previous_rpu_index > 0
-                && nal.nal_type == NAL_UNSPEC62
-                && nal.decoded_frame_index == self.previous_rpu_index
+            if nal.nal_type == NAL_UNSPEC62
+                && let Some(previous_rpu_index) = self.previous_rpu_index
+                && nal.decoded_frame_index == previous_rpu_index
             {
                 println!(
                     "Warning: Unexpected RPU NALU found for frame {}. Discarding.",
-                    self.previous_rpu_index
+                    previous_rpu_index
                 );
 
                 continue;
@@ -251,7 +251,7 @@ impl DoviProcessor {
                 NAL_UNSPEC62 => {
                     self.state.found_rpu = true;
 
-                    self.previous_rpu_index = nal.decoded_frame_index;
+                    self.previous_rpu_index.replace(nal.decoded_frame_index);
                     let rpu_data = &chunk[nal.start..nal.end];
 
                     // No mode: Copy
