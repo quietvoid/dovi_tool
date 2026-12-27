@@ -30,7 +30,7 @@ pub struct DoviProcessor {
 
     payload_count: usize,
     previous_frame_index: u64,
-    previous_rpu_index: u64,
+    previous_rpu_index: Option<u64>,
 
     progress_bar: ProgressBar,
     dovi_writer: DoviWriter,
@@ -124,7 +124,7 @@ impl DoviProcessor {
             rpu_nals: Vec::new(),
             payload_count: 0,
             previous_frame_index: 0,
-            previous_rpu_index: 0,
+            previous_rpu_index: None,
             progress_bar,
             dovi_writer,
             processor_opts,
@@ -168,19 +168,6 @@ impl DoviProcessor {
                 } else {
                     nalu_data_override = data;
                 }
-            }
-
-            // Skip duplicate NALUs if they are after a first RPU for the frame
-            if self.previous_rpu_index > 0
-                && nal.nal_type == NAL_UNSPEC62
-                && nal.decoded_frame_index == self.previous_rpu_index
-            {
-                println!(
-                    "Warning: Unexpected RPU NALU found for frame {}. Discarding.",
-                    self.previous_rpu_index
-                );
-
-                continue;
             }
 
             // First NAL of stream, or frame
@@ -249,9 +236,19 @@ impl DoviProcessor {
                     }
                 }
                 NAL_UNSPEC62 => {
+                    // Skip duplicate NALUs if they are after a first RPU for the frame
+                    if self.previous_rpu_index == Some(nal.decoded_frame_index) {
+                        println!(
+                            "Warning: Unexpected RPU NALU found for frame {}. Discarding.",
+                            nal.decoded_frame_index
+                        );
+
+                        continue;
+                    }
+
                     self.state.found_rpu = true;
 
-                    self.previous_rpu_index = nal.decoded_frame_index;
+                    self.previous_rpu_index = Some(nal.decoded_frame_index);
                     let rpu_data = &chunk[nal.start..nal.end];
 
                     // No mode: Copy

@@ -166,3 +166,56 @@ fn extract_rpu_not_found() -> Result<()> {
 
     Ok(())
 }
+
+#[test]
+fn extract_rpu_duplicate_frame_0() -> Result<()> {
+    let mut cmd = cargo::cargo_bin_cmd!();
+    let temp = assert_fs::TempDir::new().unwrap();
+
+    let expected_rpu = Path::new("assets/hevc_tests/regular_rpu.bin");
+    let hevc_bytes = std::fs::read("assets/hevc_tests/regular.hevc")?;
+
+    // Duplicate the first RPU NALU (frame 0) in place
+    let rpu_start = hevc_bytes
+        .windows(6)
+        .position(|w| w == [0, 0, 0, 1, 0x7C, 0x01])
+        .unwrap();
+    let rpu_end = rpu_start
+        + 6
+        + hevc_bytes[rpu_start + 6..]
+            .windows(4)
+            .position(|w| w == [0, 0, 0, 1])
+            .unwrap();
+
+    let dup_hevc_bytes = [
+        &hevc_bytes[..rpu_end],
+        &hevc_bytes[rpu_start..rpu_end],
+        &hevc_bytes[rpu_end..],
+    ]
+    .concat();
+
+    let dup_input = temp.child("dup_frame_0.hevc");
+    dup_input.write_binary(&dup_hevc_bytes)?;
+
+    let output_rpu = temp.child("RPU.bin");
+
+    let assert = cmd
+        .arg(SUBCOMMAND)
+        .arg(dup_input.as_ref())
+        .arg("--rpu-out")
+        .arg(output_rpu.as_ref())
+        .assert();
+
+    assert
+        .success()
+        .stderr(predicate::str::is_empty())
+        .stdout(predicate::str::contains(
+            "Warning: Unexpected RPU NALU found for frame 0. Discarding.",
+        ));
+
+    output_rpu
+        .assert(predicate::path::is_file())
+        .assert(predicate::path::eq_file(expected_rpu));
+
+    Ok(())
+}
