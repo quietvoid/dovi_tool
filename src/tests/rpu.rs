@@ -1061,6 +1061,38 @@ fn p81_to_p84() -> Result<()> {
 }
 
 #[test]
+fn p81_to_p84_compressed_dm() -> Result<()> {
+    let mut rpu = DoviRpu::profile81_config(&GenerateConfig::default())?;
+    rpu.header.reserved_zero_3bits = 1;
+    rpu.vdr_dm_data.as_mut().unwrap().compressed = true;
+
+    let mut rpu = DoviRpu::parse_rpu(&rpu.write_rpu()?)?;
+    rpu.convert_with_mode(ConversionMode::To84)?;
+    let converted = DoviRpu::parse_rpu(&rpu.write_rpu()?)?;
+
+    assert_eq!(converted.header.reserved_zero_3bits, 1);
+    assert!(converted.vdr_dm_data.unwrap().compressed);
+
+    Ok(())
+}
+
+#[test]
+fn p81_to_p84_without_dm() -> Result<()> {
+    let mut rpu = DoviRpu::profile81_config(&GenerateConfig::default())?;
+    rpu.header.vdr_dm_metadata_present_flag = false;
+    rpu.vdr_dm_data = None;
+
+    let mut rpu = DoviRpu::parse_rpu(&rpu.write_rpu()?)?;
+    rpu.convert_with_mode(ConversionMode::To84)?;
+    let converted = DoviRpu::parse_rpu(&rpu.write_rpu()?)?;
+
+    assert!(!converted.header.vdr_dm_metadata_present_flag);
+    assert!(converted.vdr_dm_data.is_none());
+
+    Ok(())
+}
+
+#[test]
 fn profile5_to_p84() -> Result<()> {
     let (original_data, mut dovi_rpu) = _parse_file(PathBuf::from("./assets/tests/profile5.bin"))?;
     assert_eq!(dovi_rpu.dovi_profile, 5);

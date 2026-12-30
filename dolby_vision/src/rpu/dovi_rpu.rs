@@ -579,7 +579,12 @@ impl DoviRpu {
     fn convert_to_p84(&mut self) {
         self.convert_to_p81();
 
-        self.header = RpuDataHeader::p8_default();
+        // Keep the presence and compression flags for the DM payload we retain.
+        self.header = RpuDataHeader {
+            vdr_dm_metadata_present_flag: self.header.vdr_dm_metadata_present_flag,
+            reserved_zero_3bits: self.header.reserved_zero_3bits,
+            ..RpuDataHeader::p8_default()
+        };
         self.rpu_data_mapping = Some(Profile84::rpu_data_mapping());
     }
 
